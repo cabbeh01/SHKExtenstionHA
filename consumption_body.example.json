@@ -1,0 +1,4 @@
+{
+  "data": "{\"SiteId\":\"EXAMPLE-SITE\",\"CustomerId\":0,\"SiteName\":\"Example home\",\"UtilityId\":\"E\",\"TargetUnit\":\"kWh\",\"Interval\":\"DAY\",\"IntervalEnum\":3,\"StartDate\":\"2026-01-01\",\"EndDate\":\"2026-01-31\",\"DateInterval\":\"2026-01-31\"}",
+  "selectedMeterServiceIds": "[]"
+}

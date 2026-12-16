@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Södra Hallands Kraft",
+        "description": "Sign in to Mina Sidor to use your default electricity site. For a different site, paste its GetConsumption request body below.",
+        "data": {
+          "username": "Customer number",
+          "password": "Password",
+          "payload": "GetConsumption JSON body (optional)",
+          "resolution": "History resolution"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Authentication expired",
+        "description": "Sign in again to Södra Hallands Kraft.",
+        "data": {
+          "username": "Customer number",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid customer number or password",
+      "cannot_connect": "Could not connect to the portal",
+      "invalid_payload": "Invalid GetConsumption body. Paste the full JSON body from DevTools.",
+      "discovery_failed": "Could not find a default electricity site. Paste the GetConsumption request body from Mina Sidor."
+    },
+    "abort": {
+      "already_configured": "Account is already configured",
+      "reauth_successful": "Authentication updated"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "SHK options",
+        "description": "Choose the resolution used for the history attribute. Leave payload empty to only change resolution.",
+        "data": {
+          "resolution": "History resolution",
+          "payload": "New GetConsumption JSON body (optional)"
+        }
+      }
+    },
+    "error": {
+      "invalid_payload": "Invalid GetConsumption body. Paste the full JSON body from DevTools."
+    }
+  },
+  "selector": {
+    "resolution": {
+      "options": {
+        "day": "Day",
+        "hour": "Hour",
+        "15min": "15 minutes"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "energy_consumption": {
+        "name": "Energy consumption"
+      },
+      "energy_consumption_total": {
+        "name": "Energy total"
+      },
+      "energy_consumption_today": {
+        "name": "Today"
+      },
+      "energy_consumption_yesterday": {
+        "name": "Yesterday"
+      },
+      "energy_consumption_this_month": {
+        "name": "This month"
+      },
+      "last_hour": {
+        "name": "Last hour"
+      }
+    }
+  }
+}

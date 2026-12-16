@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Södra Hallands Kraft",
+        "description": "Logga in på Mina Sidor för att använda din förvalda elanläggning. För en annan anläggning kan du klistra in dess GetConsumption-förfrågan nedan.",
+        "data": {
+          "username": "Kundnummer",
+          "password": "Lösenord",
+          "payload": "GetConsumption i JSON-format (valfritt)",
+          "resolution": "Upplösning för historik"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Autentisering utgången",
+        "description": "Logga in igen mot Södra Hallands Kraft.",
+        "data": {
+          "username": "Kundnummer",
+          "password": "Lösenord"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Ogiltigt kundnummer eller lösenord",
+      "cannot_connect": "Kunde inte ansluta till portalen",
+      "invalid_payload": "Ogiltig GetConsumption-body. Klistra in hela JSON-bodyn från DevTools.",
+      "discovery_failed": "Kunde inte hitta en förvald elanläggning. Klistra in GetConsumption-förfrågan från Mina Sidor."
+    },
+    "abort": {
+      "already_configured": "Kontot är redan konfigurerat",
+      "reauth_successful": "Autentisering uppdaterad"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "SHK-alternativ",
+        "description": "Välj upplösning för history-attributet. Lämna payload tom om du bara vill byta upplösning.",
+        "data": {
+          "resolution": "Upplösning för historik",
+          "payload": "Ny GetConsumption JSON-body (valfritt)"
+        }
+      }
+    },
+    "error": {
+      "invalid_payload": "Ogiltig GetConsumption-body. Klistra in hela JSON-bodyn från DevTools."
+    }
+  },
+  "selector": {
+    "resolution": {
+      "options": {
+        "day": "Dag",
+        "hour": "Timme",
+        "15min": "15 minuter"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "energy_consumption": {
+        "name": "Energiförbrukning"
+      },
+      "energy_consumption_total": {
+        "name": "Energi totalt"
+      },
+      "energy_consumption_today": {
+        "name": "Idag"
+      },
+      "energy_consumption_yesterday": {
+        "name": "Igår"
+      },
+      "energy_consumption_this_month": {
+        "name": "Denna månad"
+      },
+      "last_hour": {
+        "name": "Senaste timmen"
+      }
+    }
+  }
+}
