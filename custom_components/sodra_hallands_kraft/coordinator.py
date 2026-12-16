@@ -44,6 +44,7 @@ class SHKDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=entry,
             name=entry.title or DEFAULT_NAME,
             update_interval=DEFAULT_SCAN_INTERVAL,
         )

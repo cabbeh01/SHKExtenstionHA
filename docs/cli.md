@@ -30,12 +30,7 @@ pip install -r requirements.txt
 
 ## 2. Save your GetConsumption body
 
-In Firefox DevTools:
-
-- Network
-- select `GetConsumption`
-- Request
-- copy the JSON request body
+Follow the [browser instructions for Chrome and Firefox](../README.md#choose-another-site) to copy the full JSON request body from Mina Sidor. Keep it private.
 
 Save the full JSON body as:
 

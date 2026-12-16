@@ -1,67 +1,98 @@
+<img src="custom_components/sodra_hallands_kraft/brand/icon.png" width="88" alt="" align="right">
+
 # Södra Hallands Kraft for Home Assistant
 
-<img src="custom_components/sodra_hallands_kraft/brand/icon.png" width="88" alt="Lightning over waves" align="right">
+Track your electricity use in kWh with six sensors powered by [Mina Sidor](https://portalshk.sodrahallandskraft.se). Compare today with yesterday, follow your monthly total, and chart consumption in intervals as short as 15 minutes.
 
-Track electricity consumption in kWh from Södra Hallands Kraft (SHK) Mina Sidor. This unofficial community integration polls the portal once an hour. It has no affiliation with Södra Hallands Kraft.
+**Version 0.1.8** · Home Assistant 2024.12 or later · Hourly updates
 
-**Beta · 0.1.8** — Automatic site discovery and recovery from stale portal requests have been tested offline. Live verification is pending. The portal can change without notice.
+[Installation](#installation) · [Setup](#setup) · [Sensors](#sensors) · [Troubleshooting](#troubleshooting)
 
-## Install
+## Installation
 
-### HACS custom repository
+### HACS
 
-1. Open HACS, select the three-dot menu and choose **Custom repositories**.
-2. Enter `https://github.com/cabbe/SHKExtenstionHA` and select **Integration**.
-3. Add the repository, find **Södra Hallands Kraft** and download it.
+1. Open **HACS → ⋮ → Custom repositories**.
+2. Paste the repository URL below, select **Integration**, and choose **Add**.
+
+   ```text
+   https://github.com/cabbeh01/SHKExtenstionHA
+   ```
+
+3. In HACS, search for **Södra Hallands Kraft** and select **Download**.
 4. Restart Home Assistant.
 
-### Manual installation
+<details>
+<summary>Manual installation</summary>
 
-Copy the entire [sodra_hallands_kraft](custom_components/sodra_hallands_kraft) folder into the `custom_components` directory beside `configuration.yaml`. Check that the resulting path is `/config/custom_components/sodra_hallands_kraft/manifest.json`, then restart Home Assistant. For updates, replace the integration files and keep your existing configuration entry.
+Download the [repository ZIP](https://github.com/cabbeh01/SHKExtenstionHA/archive/refs/heads/main.zip) and extract it. Copy the entire `custom_components/sodra_hallands_kraft` folder into the `custom_components` directory beside `configuration.yaml`.
 
-## Connect your account
+Check that `/config/custom_components/sodra_hallands_kraft/manifest.json` exists, then restart Home Assistant. To update, replace the same folder and restart. Keep your existing configuration entry.
 
-1. Open **Settings → Devices & services → Add integration** and search for **Södra Hallands Kraft**.
-2. Enter the customer number and password you use for Mina Sidor. Leave the JSON field blank to try the portal's default electricity site.
-3. Choose daily, hourly or 15-minute history. Start with daily if you are unsure.
-4. Check the site name and compare yesterday's reading with Mina Sidor.
+</details>
 
-Each customer number supports one configured site. If you have several sites, select the intended site manually before using its readings in automations.
+## Setup
 
-### Choose another site or recover a failed setup
+Have your Mina Sidor customer number and password ready. The integration supports one electricity site per customer number.
 
-Sign in to Mina Sidor in Firefox. Open **Developer Tools → Network**, select the correct site and open electricity consumption. Change the date range if necessary. Select the successful **GetConsumption** POST request, open **Request** and copy the full JSON request body, including `data` and `selectedMeterServiceIds`. Paste it into the optional field during setup or use **Configure** on the existing integration. Leave it empty in **Configure** to retain the saved site.
+1. Go to **Settings → Devices & services → Add integration** and search for **Södra Hallands Kraft**.
+2. Enter your customer number and password. Leave **GetConsumption JSON body** blank to use your default site.
+3. Choose **Day**, **Hour**, or **15 minutes** for **History resolution**. Start with **Day** if you're unsure.
+4. Check the site name and compare **Yesterday** with the reading in Mina Sidor before using the sensors in automations.
 
-Keep this body private. Never paste cookies, request headers, a HAR file or your password into the JSON field.
+To change the history resolution later, select **Configure** on the integration. Leave the JSON field blank to keep your current site.
 
-## Readings and history
+## Sensors
 
-- **Energy consumption** and **Energy total** both report year-to-date consumption. Use only one for a given calculation to avoid double counting. The first uses Home Assistant's increasing-total state class.
-- **Today**, **Yesterday** and **This month** use daily readings in Stockholm time. The portal can publish readings late. A missing day can appear as zero.
-- **Last hour** reports the latest available interval. With 15-minute history it covers a quarter hour. Check its timestamp before using it.
-- The **Energy consumption** sensor's `history` attribute holds up to 280 timestamp/value pairs. Hourly and quarter-hour history depend on the meter. When detail is unavailable the integration can fall back to daily history.
+| Sensor | What it shows |
+| --- | --- |
+| **Energy consumption** | Consumption since January 1, with the `total_increasing` state class and a `history` attribute |
+| **Energy total** | The same year-to-date reading with the `total` state class |
+| **Today** | Consumption reported for today |
+| **Yesterday** | Consumption reported for the previous calendar day |
+| **This month** | Consumption since the first day of the month |
+| **Last hour** | The latest available interval, which covers 15 minutes when using quarter-hour history |
+
+Use only one of the two year-to-date sensors in a calculation to avoid counting the same electricity twice. Calendar days follow Stockholm time.
+
+### History and updates
+
+Home Assistant checks Mina Sidor once an hour, even when you select 15-minute history. The resolution controls the length of each interval in your chart. The `history` attribute on **Energy consumption** holds up to 280 timestamp and value pairs.
+
+Hourly and 15-minute readings depend on your meter. If detailed readings are unavailable, the integration can fall back to daily history.
+
+## Choose another site
+
+Use these steps if you have multiple sites or setup can't find your default site.
+
+1. Sign in to [Mina Sidor](https://portalshk.sodrahallandskraft.se) and open **Developer Tools → Network** in your browser.
+2. Select the site you want and open its electricity consumption page. Change the date range if you don't see a new request.
+3. Select a successful **GetConsumption** POST request. In **Chrome**, open **Payload → View source**. In **Firefox**, open **Request** and switch to the raw view.
+4. Copy the entire JSON body, including `data` and `selectedMeterServiceIds`.
+5. Paste it into the optional JSON field during setup. For an existing integration, open **Configure** and paste it into **New GetConsumption JSON body**.
+
+**Keep the request body private.** Copy only the JSON. Never paste cookies, headers, a HAR file, or your password into this field.
 
 ## Troubleshooting
 
-**HTTP 500 during setup** — Confirm consumption loads in Mina Sidor. Check the installed version in `manifest.json` and restart Home Assistant after copying files. The integration tries a fresh login and refreshes matching site data once. If the error persists, replace the saved request body as described above.
+### Why is a reading zero or out of date?
 
-**Login rejected** — Verify your customer number and password in the portal. Interactive login methods such as BankID and CAPTCHA are unsupported.
+Mina Sidor can publish readings late. A missing day may appear as zero. Compare the same date in the portal and check the `last_updated` attribute on **Last hour** to see which interval it covers.
 
-**Reporting a problem** — Include the integration version, Home Assistant version, selected resolution and redacted error message. Remove addresses, account and meter identifiers, readings, cookies and login details. Review screenshots and logs before sharing them.
+### Why was my login rejected?
 
-## Privacy and development
+Check that you can sign in to Mina Sidor with your customer number and password. The integration can't complete BankID or CAPTCHA prompts.
 
-Home Assistant stores credentials and the site configuration locally in its configuration entry. Protect your backups. The device name and some sensor attributes can include an address and account identifiers. The integration communicates with the SHK portal and has no separate telemetry service.
+### What should I do about an HTTP 500 error?
 
-The standalone [command-line client](docs/cli.md) is optional. Its dependencies are separate from Home Assistant.
+Check that electricity consumption loads in Mina Sidor. If you installed manually, confirm the version in `manifest.json` and restart Home Assistant. If the error persists, [refresh the saved site request](#choose-another-site).
 
-Run the offline checks from the repository root with Python 3.12 or newer.
+## Privacy and support
 
-```sh
-python -m pip install -r requirements.txt aiohttp tzdata
-python -m unittest discover -s tests -v
-```
+Home Assistant stores your credentials and site configuration locally. Protect your backups. Device names and sensor attributes may include your address or account identifiers. The integration communicates with the SHK portal and has no separate telemetry service.
 
-GitHub Actions also runs Hassfest and HACS validation. See the [release checklist](docs/release.md) before publishing.
+[Report an issue](https://github.com/cabbeh01/SHKExtenstionHA/issues) with your Home Assistant version, integration version, history resolution, and the error message. Remove personal details, meter identifiers, readings, cookies, and credentials from logs and screenshots before sharing them.
 
-[MIT license](LICENSE)
+This community integration is independent of Södra Hallands Kraft.
+
+[MIT license](LICENSE) · [Optional command-line client](docs/cli.md)

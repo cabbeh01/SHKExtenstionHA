@@ -1,12 +1,12 @@
 """Offline SHK portal tests using fictional data and no Home Assistant runtime."""
 
 import json
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 import sys
 from types import ModuleType
 from unittest import IsolatedAsyncioTestCase
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import shk_client
 
@@ -43,6 +43,28 @@ class PortalTests(IsolatedAsyncioTestCase):
         self.session = MagicMock()
         self.client = api.SHKApi(self.session, "user", "secret", payload_template=SITE)
         self.client.authenticate = AsyncMock()
+
+    async def test_stockholm_new_year(self):
+        readings = [
+            {"dateInterval": "2025-12-31", "y": 17},
+            {"dateInterval": "2026-01-01", "y": 3.5},
+        ]
+        daily = {"DetailedConsumptionChart": {"SeriesList": [{"data": readings}]}}
+        self.client.get_consumption = AsyncMock(side_effect=[daily, {}])
+        class NewYearClock(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2026, 1, 1, 0, 30, tzinfo=api.STOCKHOLM_TZ).astimezone(tz)
+
+        with patch.object(api, "datetime", NewYearClock):
+            result = await self.client.async_update()
+        self.assertEqual(
+            self.client.get_consumption.await_args_list[0].args,
+            (date(2025, 12, 31), date(2026, 1, 1)),
+        )
+        self.assertEqual(result["yesterday"], 17)
+        for key in ("today", "this_month", "total"):
+            self.assertEqual(result[key], 3.5)
 
     def test_request_format(self):
         for meters in ("[]", "[123]", [123]):

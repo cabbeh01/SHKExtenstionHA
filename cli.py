@@ -27,7 +27,7 @@ def main() -> int:
     parser.add_argument(
         "--payload",
         required=True,
-        help="JSON file containing the exact GetConsumption request body copied from Firefox.",
+        help="JSON file containing the full GetConsumption request body from Mina Sidor.",
     )
     parser.add_argument(
         "--start",

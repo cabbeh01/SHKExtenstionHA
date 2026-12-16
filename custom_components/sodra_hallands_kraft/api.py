@@ -177,9 +177,9 @@ class SHKApi:
         month_start = today.replace(day=1)
         year_start = today.replace(month=1, day=1)
 
-        # Daily series always drives today/yesterday/month/total sensors.
+        # On January 1, include December 31 for Yesterday in the same request.
         daily = await self.get_consumption(
-            year_start,
+            min(year_start, yesterday),
             today,
             resolution=RESOLUTION_DAY,
         )
@@ -189,7 +189,7 @@ class SHKApi:
         today_kwh = sum_for_date(daily_points, today)
         yesterday_kwh = sum_for_date(daily_points, yesterday)
         month_kwh = sum_in_range(daily_points, month_start, today)
-        total_kwh = sum(p["value"] for p in daily_points)
+        total_kwh = sum_in_range(daily_points, year_start, today)
 
         selected = self.resolution
         settings = RESOLUTION_SETTINGS[selected]
@@ -447,7 +447,7 @@ def patch_consumption_template(
 
 
 def normalize_consumption_body(body: dict[str, Any]) -> dict[str, Any]:
-    """Send both ASP.NET method arguments as JSON strings, as in Firefox."""
+    """Send both ASP.NET method arguments as JSON strings, as Mina Sidor expects."""
     data = parse_payload_input(body).copy()
     # Older config entries stored only the inner model. The portal sends
     # the string "[]" when no individual meters have been selected.

@@ -3,10 +3,10 @@
   "name": "Södra Hallands Kraft",
   "codeowners": ["@cabbe"],
   "config_flow": true,
-  "documentation": "https://github.com/cabbe/SHKExtenstionHA",
+  "documentation": "https://github.com/cabbeh01/SHKExtenstionHA#readme",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/cabbe/SHKExtenstionHA/issues",
+  "issue_tracker": "https://github.com/cabbeh01/SHKExtenstionHA/issues",
   "requirements": [],
   "version": "0.1.8"
 }
