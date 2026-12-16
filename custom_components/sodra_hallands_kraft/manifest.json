@@ -1,6 +1,7 @@
 {
   "domain": "sodra_hallands_kraft",
   "name": "Södra Hallands Kraft",
+  "categories": ["energy.meters_monitoring"],
   "codeowners": ["@cabbe"],
   "config_flow": true,
   "documentation": "https://github.com/cabbeh01/SHKExtenstionHA#readme",
