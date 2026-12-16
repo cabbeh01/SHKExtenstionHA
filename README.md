@@ -2,7 +2,7 @@
 
 # Södra Hallands Kraft for Home Assistant
 
-Track your electricity use in kWh with six sensors powered by [Mina Sidor](https://portalshk.sodrahallandskraft.se). Compare today with yesterday, follow your monthly total, and chart consumption in intervals as short as 15 minutes.
+Track your electricity use in kWh with seven sensors powered by [Mina Sidor](https://portalshk.sodrahallandskraft.se). Compare today with yesterday, follow your monthly total, and chart consumption in intervals as short as 15 minutes.
 
 **Version 0.1.8** · Home Assistant 2024.12 or later · Hourly updates
 
@@ -51,6 +51,7 @@ To change the history resolution later, select **Configure** on the integration.
 | **Today** | Consumption reported for today |
 | **Yesterday** | Consumption reported for the previous calendar day |
 | **This month** | Consumption since the first day of the month |
+| **Last month** | Consumption reported for the previous calendar month, including December when viewed in January |
 | **Last hour** | The latest available interval, which covers 15 minutes when using quarter-hour history |
 
 Use only one of the two year-to-date sensors in a calculation to avoid counting the same electricity twice. Calendar days follow Stockholm time.

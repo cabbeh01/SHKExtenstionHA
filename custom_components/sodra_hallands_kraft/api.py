@@ -175,11 +175,13 @@ class SHKApi:
         today = datetime.now(STOCKHOLM_TZ).date()
         yesterday = today - timedelta(days=1)
         month_start = today.replace(day=1)
+        last_month_end = month_start - timedelta(days=1)
+        last_month_start = last_month_end.replace(day=1)
         year_start = today.replace(month=1, day=1)
 
-        # On January 1, include December 31 for Yesterday in the same request.
+        # In January, include all of December without an extra portal request.
         daily = await self.get_consumption(
-            min(year_start, yesterday),
+            min(year_start, last_month_start),
             today,
             resolution=RESOLUTION_DAY,
         )
@@ -189,6 +191,7 @@ class SHKApi:
         today_kwh = sum_for_date(daily_points, today)
         yesterday_kwh = sum_for_date(daily_points, yesterday)
         month_kwh = sum_in_range(daily_points, month_start, today)
+        last_month_kwh = sum_in_range(daily_points, last_month_start, last_month_end)
         total_kwh = sum_in_range(daily_points, year_start, today)
 
         selected = self.resolution
@@ -243,6 +246,7 @@ class SHKApi:
             "today": round(today_kwh, 3),
             "yesterday": round(yesterday_kwh, 3),
             "this_month": round(month_kwh, 3),
+            "last_month": round(last_month_kwh, 3),
             "period_total": compare.get("curr_year_value"),
             "last_hour": None if last_period_kwh is None else round(last_period_kwh, 3),
             "last_hour_at": last_period_at.isoformat() if last_period_at else None,

@@ -82,6 +82,7 @@ class IntegrationTests(IsolatedAsyncioTestCase):
                     "today": 1,
                     "yesterday": 2,
                     "this_month": 4,
+                    "last_month": 7,
                     "last_hour": 0.1,
                 },
             )
@@ -97,7 +98,7 @@ class IntegrationTests(IsolatedAsyncioTestCase):
         self.assertEqual(entry.state, config_entries.ConfigEntryState.LOADED)
         self.assertCountEqual(
             [float(s.state) for s in hass.states.async_all("sensor")],
-            [11, 11, 1, 2, 4, 0.1],
+            [11, 11, 1, 2, 4, 7, 0.1],
         )
         options = hass.config_entries.options
         form = await options.async_init(entry.entry_id)

@@ -44,27 +44,45 @@ class PortalTests(IsolatedAsyncioTestCase):
         self.client = api.SHKApi(self.session, "user", "secret", payload_template=SITE)
         self.client.authenticate = AsyncMock()
 
+    async def _update_on(self, day, readings):
+        daily = {"DetailedConsumptionChart": {"SeriesList": [{"data": readings}]}}
+        self.client.get_consumption = AsyncMock(side_effect=[daily, {}])
+
+        class FixedClock(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(day.year, day.month, day.day, 0, 30, tzinfo=api.STOCKHOLM_TZ).astimezone(tz)
+
+        with patch.object(api, "datetime", FixedClock):
+            return await self.client.async_update()
+
     async def test_stockholm_new_year(self):
         readings = [
+            {"dateInterval": "2025-12-01", "y": 6},
             {"dateInterval": "2025-12-31", "y": 17},
             {"dateInterval": "2026-01-01", "y": 3.5},
         ]
-        daily = {"DetailedConsumptionChart": {"SeriesList": [{"data": readings}]}}
-        self.client.get_consumption = AsyncMock(side_effect=[daily, {}])
-        class NewYearClock(datetime):
-            @classmethod
-            def now(cls, tz=None):
-                return cls(2026, 1, 1, 0, 30, tzinfo=api.STOCKHOLM_TZ).astimezone(tz)
-
-        with patch.object(api, "datetime", NewYearClock):
-            result = await self.client.async_update()
+        result = await self._update_on(date(2026, 1, 1), readings)
         self.assertEqual(
             self.client.get_consumption.await_args_list[0].args,
-            (date(2025, 12, 31), date(2026, 1, 1)),
+            (date(2025, 12, 1), date(2026, 1, 1)),
         )
+        self.assertEqual(result["last_month"], 23)
         self.assertEqual(result["yesterday"], 17)
         for key in ("today", "this_month", "total"):
             self.assertEqual(result[key], 3.5)
+
+    async def test_previous_calendar_month_in_leap_year(self):
+        readings = [
+            {"dateInterval": "2024-01-31", "y": 10},
+            {"dateInterval": "2024-02-01", "y": 2.25},
+            {"dateInterval": "2024-02-29", "y": 3},
+            {"dateInterval": "2024-03-01", "y": 4},
+        ]
+        result = await self._update_on(date(2024, 3, 15), readings)
+        self.assertEqual(result["last_month"], 5.25)
+        self.assertEqual(result["this_month"], 4)
+        self.assertEqual(result["total"], 19.25)
 
     def test_request_format(self):
         for meters in ("[]", "[123]", [123]):

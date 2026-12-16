@@ -83,6 +83,14 @@ SENSORS: tuple[SHKSensorEntityDescription, ...] = (
         value_fn=lambda data: data.get("this_month"),
     ),
     SHKSensorEntityDescription(
+        key="energy_consumption_last_month",
+        translation_key="energy_consumption_last_month",
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        device_class=SensorDeviceClass.ENERGY,
+        state_class=SensorStateClass.TOTAL,
+        value_fn=lambda data: data.get("last_month"),
+    ),
+    SHKSensorEntityDescription(
         key="last_hour",
         translation_key="last_hour",
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,

@@ -72,6 +72,9 @@
       "energy_consumption_this_month": {
         "name": "Denna månad"
       },
+      "energy_consumption_last_month": {
+        "name": "Förra månaden"
+      },
       "last_hour": {
         "name": "Senaste timmen"
       }
